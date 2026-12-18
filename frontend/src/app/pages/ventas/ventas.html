@@ -1,0 +1,217 @@
+
+<div class="ventas-page">
+
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">GESTIÓN COMERCIAL</span>
+      <h1>Ventas</h1>
+      <p>Registra y administra las operaciones comerciales.</p>
+    </div>
+
+    <button class="btn-primary" (click)="abrirFormulario()">
+      + Nueva venta
+    </button>
+  </div>
+
+  <div *ngIf="mensaje"
+       class="alert"
+       [class.alert-success]="tipoMensaje === 'success'"
+       [class.alert-error]="tipoMensaje === 'error'">
+    {{ mensaje }}
+  </div>
+
+  <div class="result-card" *ngIf="resultadoVenta">
+    <div class="result-icon">%</div>
+    <div>
+      <span>Comisión calculada correctamente</span>
+      <h3>{{ resultadoVenta.comision | currency:'USD':'symbol':'1.2-2' }}</h3>
+      <p>
+        Regla aplicada: {{ resultadoVenta.regla }}
+        · {{ resultadoVenta.porcentaje }}%
+      </p>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon blue">▤</div>
+      <div>
+        <span>Total de ventas</span>
+        <strong>{{ ventas.length }}</strong>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon gold">＄</div>
+      <div>
+        <span>Monto acumulado</span>
+        <strong>{{ montoAcumulado | currency:'USD':'symbol':'1.2-2' }}</strong>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">%</div>
+      <div>
+        <span>Comisiones generadas</span>
+        <strong>{{ comisionAcumulada | currency:'USD':'symbol':'1.2-2' }}</strong>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="form-card" *ngIf="mostrarFormulario">
+
+    <div class="form-header">
+      <div>
+        <h2>Registrar nueva venta</h2>
+        <p>Completa los datos de la operación comercial.</p>
+      </div>
+
+      <button class="btn-close" (click)="cerrarFormulario()">×</button>
+    </div>
+
+    <form (ngSubmit)="registrarVenta()" #formVenta="ngForm">
+
+      <div class="form-grid">
+
+        <div class="form-group full-width">
+          <label for="vendedor">Vendedor</label>
+
+          <select
+            id="vendedor"
+            name="idVendedor"
+            [(ngModel)]="nuevaVenta.idVendedor"
+            required>
+
+            <option [ngValue]="0" disabled>
+              Selecciona un vendedor
+            </option>
+
+            <option *ngFor="let vendedor of vendedores"
+                    [ngValue]="vendedor.idVendedor">
+              {{ vendedor.nombres }} {{ vendedor.apellidos }}
+            </option>
+
+          </select>
+
+          <small *ngIf="cargandoVendedores">Cargando vendedores...</small>
+          <small *ngIf="!cargandoVendedores && vendedores.length === 0">
+            No existen vendedores disponibles.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="fechaVenta">Fecha de venta</label>
+          <input
+            id="fechaVenta"
+            type="date"
+            name="fechaVenta"
+            [(ngModel)]="nuevaVenta.fechaVenta"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="monto">Monto de venta (USD)</label>
+          <input
+            id="monto"
+            type="number"
+            name="monto"
+            [(ngModel)]="nuevaVenta.monto"
+            min="0.01"
+            step="0.01"
+            placeholder="Ej. 1500.00"
+            required>
+        </div>
+
+      </div>
+
+      <div class="commission-info">
+        <span>Asignación automática de comisión</span>
+        <p>
+          El sistema identificará la regla correspondiente
+          según el monto de la venta.
+        </p>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary"
+                (click)="cerrarFormulario()">
+          Cancelar
+        </button>
+
+        <button type="submit"
+                class="btn-primary"
+                [disabled]="formVenta.invalid || guardando ||
+                cargandoVendedores || vendedores.length === 0">
+          {{ guardando ? 'Registrando...' : 'Registrar venta' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="table-card">
+
+    <div class="table-header">
+      <div>
+        <h2>Historial de ventas</h2>
+        <p>Operaciones registradas en SQL Server.</p>
+      </div>
+
+      <button class="btn-refresh"
+              (click)="listarVentas()"
+              [disabled]="cargando">
+        ↻ Actualizar
+      </button>
+    </div>
+
+    <div class="loading" *ngIf="cargando">
+      Consultando ventas...
+    </div>
+
+    <div class="table-responsive" *ngIf="!cargando">
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Fecha</th>
+            <th>Vendedor</th>
+            <th>Monto</th>
+            <th>Regla aplicada</th>
+            <th>Porcentaje</th>
+            <th>Comisión</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let venta of ventas">
+            <td>#{{ venta.idVenta }}</td>
+            <td>{{ venta.fechaVenta | date:'dd/MM/yyyy' }}</td>
+            <td>
+              {{ venta.vendedor?.nombres || 'Sin vendedor' }}
+              {{ venta.vendedor?.apellidos || '' }}
+            </td>
+            <td>{{ venta.monto | currency:'USD':'symbol':'1.2-2' }}</td>
+            <td>{{ venta.regla?.nombre || 'Regla #' + venta.idRegla }}</td>
+            <td>{{ venta.porcentajeAplicado }}%</td>
+            <td class="commission-value">
+              {{ calcularComision(venta) | currency:'USD':'symbol':'1.2-2' }}
+            </td>
+          </tr>
+
+          <tr *ngIf="ventas.length === 0">
+            <td colspan="7" class="empty-state">
+              No existen ventas registradas.
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+</div>

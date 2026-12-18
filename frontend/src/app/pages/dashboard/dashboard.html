@@ -1,0 +1,173 @@
+
+<div class="dashboard">
+
+  <div class="page-heading">
+
+    <div>
+      <span class="eyebrow">RESUMEN GENERAL</span>
+      <h1>Dashboard</h1>
+      <p>Bienvenido al sistema de gestión de comisiones.</p>
+    </div>
+
+    <div class="date-label">
+      <span>Panel administrativo</span>
+    </div>
+
+  </div>
+
+  <div class="welcome-card">
+
+    <div>
+      <span>GESTIÓN COMERCIAL</span>
+
+      <h2>Control de ventas y comisiones</h2>
+
+      <p>
+        Administra tus vendedores, registra operaciones
+        y consulta las comisiones generadas.
+      </p>
+    </div>
+
+    <div class="welcome-icon">SC</div>
+
+  </div>
+
+  <div class="section-heading">
+
+    <h2>Indicadores principales</h2>
+
+    <button
+      type="button"
+      class="refresh-dashboard"
+      (click)="cargarIndicadores()"
+      [disabled]="cargandoVendedores || cargandoVentas">
+
+      {{ cargandoVendedores || cargandoVentas
+        ? 'Consultando...'
+        : '↻ Actualizar' }}
+
+    </button>
+
+  </div>
+
+  <div class="stats-grid">
+
+    <!-- VENDEDORES -->
+
+    <div class="stat-card">
+
+      <div class="stat-icon blue">♙</div>
+
+      <span>Total de vendedores</span>
+
+      <strong>
+        {{ cargandoVendedores ? '...' : totalVendedores }}
+      </strong>
+
+      <small>Vendedores registrados</small>
+
+      <small *ngIf="errorVendedores" class="error-message">
+        {{ errorVendedores }}
+      </small>
+
+    </div>
+
+    <!-- VENTAS -->
+
+    <div class="stat-card">
+
+      <div class="stat-icon green">▤</div>
+
+      <span>Total de ventas</span>
+
+      <strong>
+        {{ cargandoVentas ? '...' : totalVentas }}
+      </strong>
+
+      <small>Operaciones registradas</small>
+
+      <small *ngIf="errorVentas" class="error-message">
+        {{ errorVentas }}
+      </small>
+
+    </div>
+
+    <!-- MONTO ACUMULADO -->
+
+    <div class="stat-card">
+
+      <div class="stat-icon gold">＄</div>
+
+      <span>Ventas acumuladas</span>
+
+      <strong>
+        {{ cargandoVentas
+          ? '...'
+          : (ventasAcumuladas | currency:'USD':'symbol':'1.2-2') }}
+      </strong>
+
+      <small>Monto total de operaciones</small>
+
+    </div>
+
+    <!-- COMISIONES -->
+
+    <div class="stat-card">
+
+      <div class="stat-icon purple">%</div>
+
+      <span>Comisiones generadas</span>
+
+      <strong>
+        {{ cargandoVentas
+          ? '...'
+          : (comisionesGeneradas | currency:'USD':'symbol':'1.2-2') }}
+      </strong>
+
+      <small>Comisiones calculadas</small>
+
+    </div>
+
+  </div>
+
+  <div class="section-heading">
+
+    <h2>Módulos del sistema</h2>
+
+    <span>Accesos rápidos</span>
+
+  </div>
+
+  <div class="modules-grid">
+
+    <a routerLink="/vendedores" class="module-card">
+      <div class="module-icon">♙</div>
+      <h3>Vendedores</h3>
+      <p>Administra los vendedores registrados.</p>
+      <span>Ingresar →</span>
+    </a>
+
+    <a routerLink="/ventas" class="module-card">
+      <div class="module-icon">▤</div>
+      <h3>Ventas</h3>
+      <p>Registra y consulta las operaciones comerciales.</p>
+      <span>Ingresar →</span>
+    </a>
+
+    <a routerLink="/reglas" class="module-card">
+      <div class="module-icon">⚙</div>
+      <h3>Reglas</h3>
+      <p>Configura los rangos y porcentajes.</p>
+      <span>Ingresar →</span>
+    </a>
+
+    <a routerLink="/comisiones" class="module-card">
+      <div class="module-icon">▥</div>
+      <h3>Comisiones</h3>
+      <p>Consulta los resultados por período.</p>
+      <span>Ingresar →</span>
+    </a>
+
+  </div>
+
+</div>

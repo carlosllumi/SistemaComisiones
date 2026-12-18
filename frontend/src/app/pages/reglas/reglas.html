@@ -1,0 +1,314 @@
+
+<div class="reglas-page">
+
+  <!-- ENCABEZADO -->
+
+  <div class="page-heading">
+
+    <div>
+      <span class="eyebrow">CONFIGURACIÓN COMERCIAL</span>
+      <h1>Reglas de comisión</h1>
+      <p>Administra los rangos y porcentajes de comisión.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="abrirFormulario()">
+
+      + Nueva regla
+
+    </button>
+
+  </div>
+
+  <!-- MENSAJES -->
+
+  <div
+    *ngIf="mensaje"
+    class="alert"
+    [class.alert-success]="tipoMensaje === 'success'"
+    [class.alert-error]="tipoMensaje === 'error'">
+
+    {{ mensaje }}
+
+  </div>
+
+  <!-- INDICADORES -->
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+
+      <div class="summary-icon blue">▤</div>
+
+      <div>
+        <span>Total de reglas</span>
+        <strong>{{ totalReglas }}</strong>
+      </div>
+
+    </div>
+
+    <div class="summary-card">
+
+      <div class="summary-icon green">✓</div>
+
+      <div>
+        <span>Reglas activas</span>
+        <strong>{{ reglasActivas }}</strong>
+      </div>
+
+    </div>
+
+    <div class="summary-card">
+
+      <div class="summary-icon gray">○</div>
+
+      <div>
+        <span>Reglas inactivas</span>
+        <strong>{{ reglasInactivas }}</strong>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- FORMULARIO -->
+
+  <div class="form-card" *ngIf="mostrarFormulario">
+
+    <div class="form-header">
+
+      <div>
+        <h2>Registrar nueva regla</h2>
+        <p>Define el rango de monto y el porcentaje de comisión.</p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-close"
+        (click)="cerrarFormulario()">
+
+        ×
+
+      </button>
+
+    </div>
+
+    <form
+      #formRegla="ngForm"
+      (ngSubmit)="registrarRegla()">
+
+      <div class="form-grid">
+
+        <!-- NOMBRE -->
+
+        <div class="form-group full-width">
+
+          <label for="nombre">Nombre de la regla</label>
+
+          <input
+            id="nombre"
+            type="text"
+            name="nombre"
+            [(ngModel)]="nuevaRegla.nombre"
+            maxlength="100"
+            placeholder="Ej. Comisión nivel básico"
+            required>
+
+        </div>
+
+        <!-- MONTO MÍNIMO -->
+
+        <div class="form-group">
+
+          <label for="montoMinimo">Monto mínimo (USD)</label>
+
+          <input
+            id="montoMinimo"
+            type="number"
+            name="montoMinimo"
+            [(ngModel)]="nuevaRegla.montoMinimo"
+            min="0"
+            step="0.01"
+            required>
+
+        </div>
+
+        <!-- MONTO MÁXIMO -->
+
+        <div class="form-group">
+
+          <label for="montoMaximo">Monto máximo (USD)</label>
+
+          <input
+            id="montoMaximo"
+            type="number"
+            name="montoMaximo"
+            [(ngModel)]="nuevaRegla.montoMaximo"
+            [min]="nuevaRegla.montoMinimo + 0.01"
+            step="0.01"
+            placeholder="Dejar vacío si no tiene límite">
+
+          <small>
+            Si no estableces un máximo, la regla se aplicará
+            desde el monto mínimo en adelante.
+          </small>
+
+        </div>
+
+        <!-- PORCENTAJE -->
+
+        <div class="form-group">
+
+          <label for="porcentaje">Porcentaje de comisión (%)</label>
+
+          <input
+            id="porcentaje"
+            type="number"
+            name="porcentaje"
+            [(ngModel)]="nuevaRegla.porcentaje"
+            min="0"
+            max="100"
+            step="0.01"
+            placeholder="Ej. 5"
+            required>
+
+        </div>
+
+      </div>
+
+      <!-- INFORMACIÓN -->
+
+      <div class="commission-info">
+
+        <span>Validación automática de rangos</span>
+
+        <p>
+          El sistema comprobará que el rango no se superponga
+          con otra regla activa.
+        </p>
+
+      </div>
+
+      <!-- ACCIONES -->
+
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="cerrarFormulario()">
+
+          Cancelar
+
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="formRegla.invalid || guardando">
+
+          {{ guardando ? 'Guardando...' : 'Guardar regla' }}
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+  <!-- LISTADO -->
+
+  <div class="table-card">
+
+    <div class="table-header">
+
+      <div>
+        <h2>Listado de reglas</h2>
+        <p>Reglas de comisión configuradas en el sistema.</p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-refresh"
+        (click)="listarReglas()"
+        [disabled]="cargando">
+
+        ↻ Actualizar
+
+      </button>
+
+    </div>
+
+    <div class="loading" *ngIf="cargando">
+      Consultando reglas...
+    </div>
+
+    <div class="table-responsive" *ngIf="!cargando">
+
+      <table>
+
+        <thead>
+
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Rango de monto</th>
+            <th>Porcentaje</th>
+            <th>Estado</th>
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let regla of reglas">
+
+            <td>#{{ regla.idRegla }}</td>
+
+            <td class="rule-name">
+              {{ regla.nombre }}
+            </td>
+
+            <td>
+              {{ obtenerRango(regla) }}
+            </td>
+
+            <td class="percentage">
+              {{ regla.porcentaje }}%
+            </td>
+
+            <td>
+
+              <span
+                class="status"
+                [class.status-active]="regla.estado"
+                [class.status-inactive]="!regla.estado">
+
+                {{ regla.estado ? 'Activa' : 'Inactiva' }}
+
+              </span>
+
+            </td>
+
+          </tr>
+
+          <tr *ngIf="reglas.length === 0">
+
+            <td colspan="5" class="empty-state">
+              No existen reglas registradas.
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>

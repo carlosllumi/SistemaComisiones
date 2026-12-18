@@ -1,0 +1,364 @@
+
+<div class="comisiones-page">
+
+  <!-- ENCABEZADO -->
+
+  <div class="page-heading">
+
+    <div>
+      <span class="eyebrow">GESTIÓN FINANCIERA</span>
+      <h1>Comisiones</h1>
+      <p>Consulta las comisiones generadas por tus vendedores.</p>
+    </div>
+
+    <div class="header-badge">
+      <span class="status-dot"></span>
+      Cálculo automático
+    </div>
+
+  </div>
+
+  <!-- FILTRO DE FECHAS -->
+
+  <div class="filter-card">
+
+    <div class="filter-heading">
+      <div>
+        <h2>Consultar período</h2>
+        <p>Selecciona el rango de fechas que deseas analizar.</p>
+      </div>
+
+      <div class="calendar-icon">▦</div>
+    </div>
+
+    <div class="filter-content">
+
+      <div class="filter-group">
+
+        <label for="fechaInicio">Fecha inicial</label>
+
+        <input
+          id="fechaInicio"
+          type="date"
+          name="fechaInicio"
+          [(ngModel)]="fechaInicio"
+          [max]="fechaFin">
+
+      </div>
+
+      <div class="filter-group">
+
+        <label for="fechaFin">Fecha final</label>
+
+        <input
+          id="fechaFin"
+          type="date"
+          name="fechaFin"
+          [(ngModel)]="fechaFin"
+          [min]="fechaInicio">
+
+      </div>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="consultarComisiones()"
+        [disabled]="cargando">
+
+        {{ cargando ? 'Consultando...' : 'Consultar comisiones' }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- ERROR -->
+
+  <div class="error-message" *ngIf="mensajeError">
+
+    <span>!</span>
+    {{ mensajeError }}
+
+  </div>
+
+  <!-- CARGANDO -->
+
+  <div class="loading-card" *ngIf="cargando">
+
+    <div class="loader"></div>
+
+    <p>Consultando información de comisiones...</p>
+
+  </div>
+
+  <!-- RESULTADOS -->
+
+  <ng-container *ngIf="resumen && !cargando">
+
+    <!-- ENCABEZADO DE RESULTADOS -->
+
+    <div class="results-heading">
+
+      <div>
+        <h2>Resumen de resultados</h2>
+
+        <p>
+          Período:
+          <strong>{{ resumen.fechaInicio }}</strong>
+          hasta
+          <strong>{{ resumen.fechaFin }}</strong>
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-export"
+        (click)="exportarCSV()"
+        [disabled]="resumen.vendedores.length === 0">
+
+        ↓ Exportar CSV
+
+      </button>
+
+    </div>
+
+    <!-- INDICADORES -->
+
+    <div class="stats-grid">
+
+      <div class="stat-card">
+
+        <div class="stat-icon blue">♙</div>
+
+        <span>Vendedores</span>
+
+        <strong>{{ cantidadVendedores }}</strong>
+
+        <small>Con ventas en el período</small>
+
+      </div>
+
+      <div class="stat-card">
+
+        <div class="stat-icon green">▤</div>
+
+        <span>Total de ventas</span>
+
+        <strong>{{ cantidadVentas }}</strong>
+
+        <small>Operaciones registradas</small>
+
+      </div>
+
+      <div class="stat-card">
+
+        <div class="stat-icon gold">$</div>
+
+        <span>Ventas acumuladas</span>
+
+        <strong>{{ formatearMoneda(totalVentas) }}</strong>
+
+        <small>Monto total comercializado</small>
+
+      </div>
+
+      <div class="stat-card featured">
+
+        <div class="stat-icon purple">%</div>
+
+        <span>Comisiones generadas</span>
+
+        <strong>{{ formatearMoneda(totalComisiones) }}</strong>
+
+        <small>Total a pagar en comisiones</small>
+
+      </div>
+
+    </div>
+
+    <!-- TABLA DE VENDEDORES -->
+
+    <div class="table-card">
+
+      <div class="table-header">
+
+        <div>
+          <h2>Comisiones por vendedor</h2>
+          <p>Resumen individual de rendimiento comercial.</p>
+        </div>
+
+        <span class="record-count">
+          {{ resumen.vendedores.length }} vendedores
+        </span>
+
+      </div>
+
+      <div class="table-responsive">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>ID</th>
+              <th>Vendedor</th>
+              <th>Cantidad de ventas</th>
+              <th>Total vendido</th>
+              <th>Comisión generada</th>
+              <th>Detalle</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <ng-container *ngFor="let vendedor of resumen.vendedores">
+
+              <tr>
+
+                <td>#{{ vendedor.idVendedor }}</td>
+
+                <td class="seller-name">
+                  {{ vendedor.vendedor }}
+                </td>
+
+                <td>
+                  {{ vendedor.cantidadVentas }}
+                </td>
+
+                <td>
+                  {{ formatearMoneda(vendedor.totalVentas) }}
+                </td>
+
+                <td class="commission-value">
+                  {{ formatearMoneda(vendedor.totalComision) }}
+                </td>
+
+                <td>
+
+                  <button
+                    type="button"
+                    class="btn-detail"
+                    (click)="verDetalle(vendedor.idVendedor)">
+
+                    {{ detalleVisible(vendedor.idVendedor)
+                      ? 'Ocultar'
+                      : 'Ver detalle' }}
+
+                  </button>
+
+                </td>
+
+              </tr>
+
+              <!-- DETALLE DE VENTAS -->
+
+              <tr
+                class="detail-row"
+                *ngIf="detalleVisible(vendedor.idVendedor)">
+
+                <td colspan="6">
+
+                  <div class="detail-container">
+
+                    <h3>
+                      Detalle de ventas - {{ vendedor.vendedor }}
+                    </h3>
+
+                    <div class="table-responsive">
+
+                      <table class="detail-table">
+
+                        <thead>
+
+                          <tr>
+                            <th>ID venta</th>
+                            <th>Fecha</th>
+                            <th>Regla aplicada</th>
+                            <th>Monto</th>
+                            <th>Porcentaje</th>
+                            <th>Comisión</th>
+                          </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                          <tr *ngFor="let venta of vendedor.detalleVentas">
+
+                            <td>#{{ venta.idVenta }}</td>
+
+                            <td>
+                              {{ venta.fechaVenta | date:'dd/MM/yyyy':'UTC' }}
+                            </td>
+
+                            <td>{{ venta.regla }}</td>
+
+                            <td>
+                              {{ formatearMoneda(venta.monto) }}
+                            </td>
+
+                            <td>{{ venta.porcentajeAplicado }}%</td>
+
+                            <td class="commission-value">
+                              {{ formatearMoneda(venta.comision) }}
+                            </td>
+
+                          </tr>
+
+                        </tbody>
+
+                      </table>
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            </ng-container>
+
+            <!-- SIN RESULTADOS -->
+
+            <tr *ngIf="resumen.vendedores.length === 0">
+
+              <td colspan="6" class="empty-state">
+
+                <div class="empty-icon">▤</div>
+
+                <strong>No existen comisiones registradas</strong>
+
+                <p>No se encontraron ventas en el período seleccionado.</p>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+    <!-- NOTA -->
+
+    <div class="information-note">
+
+      <span>i</span>
+
+      <p>
+        Las comisiones se calculan utilizando el porcentaje que
+        quedó registrado en cada venta. Los resultados corresponden
+        exclusivamente al período seleccionado.
+      </p>
+
+    </div>
+
+  </ng-container>
+
+</div>

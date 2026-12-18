@@ -1,0 +1,153 @@
+
+<div class="vendedores-page">
+
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">GESTIÓN COMERCIAL</span>
+      <h1>Vendedores</h1>
+      <p>Administra los vendedores registrados en el sistema.</p>
+    </div>
+
+    <button class="btn-primary" (click)="abrirFormulario()">
+      + Nuevo vendedor
+    </button>
+  </div>
+
+  <div *ngIf="mensaje"
+       class="alert"
+       [class.alert-success]="tipoMensaje === 'success'"
+       [class.alert-error]="tipoMensaje === 'error'">
+    {{ mensaje }}
+  </div>
+
+  <div class="summary-card">
+    <div class="summary-icon">♙</div>
+    <div>
+      <span>Vendedores registrados</span>
+      <strong>{{ vendedores.length }}</strong>
+    </div>
+  </div>
+
+  <div class="form-card" *ngIf="mostrarFormulario">
+
+    <div class="form-header">
+      <div>
+        <h2>Registrar vendedor</h2>
+        <p>Ingresa los datos del nuevo vendedor.</p>
+      </div>
+
+      <button class="btn-close" (click)="cerrarFormulario()">×</button>
+    </div>
+
+    <form (ngSubmit)="registrarVendedor()" #formVendedor="ngForm">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Nombres</label>
+          <input
+            type="text"
+            name="nombres"
+            [(ngModel)]="nuevoVendedor.nombres"
+            placeholder="Ej. Carlos"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Apellidos</label>
+          <input
+            type="text"
+            name="apellidos"
+            [(ngModel)]="nuevoVendedor.apellidos"
+            placeholder="Ej. Ramirez"
+            required>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Correo electrónico</label>
+          <input
+            type="email"
+            name="correo"
+            [(ngModel)]="nuevoVendedor.correo"
+            placeholder="ejemplo@gmail.com"
+            required
+            email>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary"
+                (click)="cerrarFormulario()">
+          Cancelar
+        </button>
+
+        <button type="submit" class="btn-primary"
+                [disabled]="formVendedor.invalid || guardando">
+          {{ guardando ? 'Guardando...' : 'Guardar vendedor' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="table-card">
+
+    <div class="table-header">
+      <div>
+        <h2>Listado de vendedores</h2>
+        <p>Información almacenada en SQL Server.</p>
+      </div>
+
+      <button class="btn-refresh"
+              (click)="listarVendedores()"
+              [disabled]="cargando">
+        ↻ Actualizar
+      </button>
+    </div>
+
+    <div *ngIf="cargando" class="loading">
+      Consultando vendedores...
+    </div>
+
+    <div class="table-responsive" *ngIf="!cargando">
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombres</th>
+            <th>Apellidos</th>
+            <th>Correo electrónico</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let vendedor of vendedores">
+            <td>#{{ vendedor.idVendedor }}</td>
+            <td>{{ vendedor.nombres }}</td>
+            <td>{{ vendedor.apellidos }}</td>
+            <td>{{ vendedor.correo }}</td>
+            <td>
+              <span class="status-badge"
+                    [class.inactive]="!vendedor.estado">
+                {{ vendedor.estado ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+          </tr>
+
+          <tr *ngIf="vendedores.length === 0">
+            <td colspan="5" class="empty-state">
+              No existen vendedores registrados.
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+</div>

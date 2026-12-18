@@ -1,0 +1,171 @@
+
+<div class="app-container">
+
+  <!-- FONDO OSCURO PARA MOVILES -->
+  <div
+    class="sidebar-backdrop"
+    [class.visible]="menuAbierto"
+    (click)="cerrarMenu()">
+  </div>
+
+  <!-- MENU LATERAL -->
+  <aside
+    class="sidebar"
+    [class.sidebar-open]="menuAbierto">
+
+    <!-- LOGOTIPO -->
+    <div class="brand">
+
+      <div class="brand-icon">
+        SC
+      </div>
+
+      <div class="brand-info">
+        <h2>SistemaComisiones</h2>
+        <span>Panel administrativo</span>
+      </div>
+
+      <button
+        class="close-menu"
+        type="button"
+        (click)="cerrarMenu()"
+        aria-label="Cerrar menú">
+        ×
+      </button>
+
+    </div>
+
+    <!-- OPCIONES DEL MENU -->
+    <div class="menu-section">
+
+      <span class="menu-label">PRINCIPAL</span>
+
+      <nav class="menu">
+
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="cerrarMenu()">
+
+          <span class="menu-icon">▦</span>
+          <span>Dashboard</span>
+
+        </a>
+
+        <a
+          routerLink="/vendedores"
+          routerLinkActive="active"
+          (click)="cerrarMenu()">
+
+          <span class="menu-icon">♙</span>
+          <span>Vendedores</span>
+
+        </a>
+
+        <a
+          routerLink="/ventas"
+          routerLinkActive="active"
+          (click)="cerrarMenu()">
+
+          <span class="menu-icon">▤</span>
+          <span>Ventas</span>
+
+        </a>
+
+        <a
+          routerLink="/reglas"
+          routerLinkActive="active"
+          (click)="cerrarMenu()">
+
+          <span class="menu-icon">⚙</span>
+          <span>Reglas de comisión</span>
+
+        </a>
+
+        <a
+          routerLink="/comisiones"
+          routerLinkActive="active"
+          (click)="cerrarMenu()">
+
+          <span class="menu-icon">▥</span>
+          <span>Comisiones</span>
+
+        </a>
+
+      </nav>
+
+    </div>
+
+    <!-- USUARIO -->
+    <div class="sidebar-footer">
+
+      <div class="user-avatar">
+        AD
+      </div>
+
+      <div class="user-info">
+        <strong>Administrador</strong>
+        <span>Gestión del sistema</span>
+      </div>
+
+    </div>
+
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-container">
+
+    <!-- ENCABEZADO -->
+    <header class="topbar">
+
+      <button
+        class="menu-toggle"
+        type="button"
+        (click)="toggleMenu()"
+        aria-label="Abrir o cerrar menú"
+        [attr.aria-expanded]="menuAbierto">
+
+        ☰
+
+      </button>
+
+      <div class="breadcrumb">
+
+        <span>Gestión</span>
+        <span class="separator">/</span>
+        <strong>Sistema de Comisiones</strong>
+
+      </div>
+
+      <div class="topbar-right">
+
+        <span class="status-indicator"></span>
+        <span class="status-text">Sistema activo</span>
+
+        <div class="top-avatar">
+          AD
+        </div>
+
+      </div>
+
+    </header>
+
+    <!-- PAGINAS -->
+    <section class="page-content">
+
+      <router-outlet />
+
+    </section>
+
+    <!-- PIE DE PAGINA -->
+    <footer class="footer">
+
+      SistemaComisiones © 2026 -
+      Todos los derechos reservados
+
+    </footer>
+
+  </main>
+
+</div>
